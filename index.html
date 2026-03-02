@@ -1,0 +1,165 @@
+
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<h1>🍧‧₊˚. 🌸 Calculadora ‧₊˚🍡𖦹🌸‧₊˚.  </h1>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    background: linear-gradient(135deg, #ffd6ec, #ffe6f7);
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    padding: 30px;
+}
+
+h1 { color: #c2185b; }
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    display: inline-block;
+}
+
+input {
+    padding: 8px;
+    width: 120px;
+    border-radius: 10px;
+    border: 1px solid #ff69b4;
+    margin: 5px;
+}
+
+.func-input {
+    width: 250px;
+}
+
+button {
+    margin: 10px;
+    padding: 10px 15px;
+    border-radius: 15px;
+    border: none;
+    background-color: #ff69b4;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background-color: #ff1493; }
+
+#resultado {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #880e4f;
+}
+</style>
+</head>
+
+<body>
+
+
+<div class="container">
+
+<p>Función:</p>
+<input type="text" id="funcion" class="func-input" value="x^2">
+
+<p>Límites de integración:</p>
+<input type="number" id="limiteA" value="-5">
+<input type="number" id="limiteB" value="5">
+
+<br>
+
+<button onclick="derivar()">Derivar 💕</button>
+<button onclick="integrar()">Integral con límites 🌷</button>
+
+<div id="resultado"></div>
+<canvas id="grafica"></canvas>
+
+</div>
+
+<script>
+let chart;
+
+function derivar() {
+    let f = document.getElementById("funcion").value;
+    try {
+        let derivada = math.derivative(f, 'x').toString();
+        document.getElementById("resultado").innerText = "Derivada: " + derivada;
+        graficar(f);
+    } catch (e) {
+        alert("Función inválida 😢");
+    }
+}
+
+function integrar() {
+    let f = document.getElementById("funcion").value;
+    let a = parseFloat(document.getElementById("limiteA").value);
+    let b = parseFloat(document.getElementById("limiteB").value);
+
+    try {
+        let total = 0;
+        let step = 0.01;
+
+        for (let x = a; x <= b; x += step) {
+            total += math.evaluate(f, {x: x}) * step;
+        }
+
+        document.getElementById("resultado").innerText =
+        "Integral de " + a + " a " + b + " ≈ " + total.toFixed(4);
+
+        graficar(f, a, b);
+
+    } catch (e) {
+        alert("Función inválida 😢");
+    }
+}
+
+function graficar(funcion, a=null, b=null) {
+
+    let xVals = [];
+    let yVals = [];
+    let areaX = [];
+    let areaY = [];
+
+    for (let x = -10; x <= 10; x += 0.5) {
+        xVals.push(x);
+        yVals.push(math.evaluate(funcion, {x: x}));
+
+        if (a !== null && x >= a && x <= b) {
+            areaX.push(x);
+            areaY.push(math.evaluate(funcion, {x: x}));
+        }
+    }
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("grafica"), {
+        type: 'line',
+        data: {
+            labels: xVals,
+            datasets: [
+                {
+                    label: 'Función',
+                    data: yVals,
+                    borderColor: '#ff69b4',
+                    fill: false
+                },
+                a !== null ? {
+                    label: 'Área',
+                    data: areaY,
+                    borderColor: '#8e24aa',
+                    backgroundColor: 'rgba(255,105,180,0.3)',
+                    fill: true
+                } : null
+            ].filter(Boolean)
+        }
+    });
+}
+</script>
+
+</body>
+</html>
+
